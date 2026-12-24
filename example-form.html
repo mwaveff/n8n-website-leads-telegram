@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example lead form</title>
+<form id="lead">
+  <p><label>Name <input name="name" maxlength="100" required></label></p>
+  <p><label>Phone, email or Telegram <input name="contact" maxlength="150" required></label></p>
+  <p><label>Message <textarea name="message" maxlength="1500"></textarea></label></p>
+  <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+  <button>Send</button>
+  <p id="status" role="status"></p>
+</form>
+<script>
+const WEBHOOK_URL = "https://your-n8n.example.com/webhook/website-lead";
+const form = document.getElementById("lead");
+const status = document.getElementById("status");
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = form.querySelector("button");
+  button.disabled = true;
+  status.textContent = "Sending...";
+  try {
+    const data = Object.fromEntries(new FormData(form));
+    const response = await fetch(WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...data, page: location.href }),
+    });
+    if (!response.ok) throw new Error(response.status);
+    form.reset();
+    status.textContent = "Thank you. We received your request.";
+  } catch {
+    status.textContent = "Could not send. Please try again.";
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</html>
